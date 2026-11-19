@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from "react";
+import React, { useState, useContext } from "react";
 import {
   Modal,
   Pressable,
@@ -44,15 +44,11 @@ export const ProductQuantityModal: React.FC<ProductQuantityModalProps> = ({
   const parsedQty = parseInt(quantity, 10);
   const currentQtyNum = isNaN(parsedQty) ? 0 : parsedQty;
 
-  const [tabMode, setTabMode] = useState<"standard" | "wholesale">(
-    currentQtyNum > 1000 ? "wholesale" : "standard"
+  const [manualTabMode, setManualTabMode] = useState<"standard" | "wholesale">(
+    "standard"
   );
-
-  useEffect(() => {
-    if (parseInt(quantity, 10) > 1000) {
-      setTabMode("wholesale");
-    }
-  }, [quantity]);
+  const tabMode =
+    currentQtyNum > 1000 ? "wholesale" : manualTabMode;
 
   if (!product) return null;
 
@@ -101,7 +97,7 @@ export const ProductQuantityModal: React.FC<ProductQuantityModalProps> = ({
                   tabMode === "standard" && styles.tabButtonActive,
                 ]}
                 onPress={() => {
-                  setTabMode("standard");
+                  setManualTabMode("standard");
                   if (currentQtyNum > 1000) setQuantity("500");
                 }}
               >
@@ -120,7 +116,7 @@ export const ProductQuantityModal: React.FC<ProductQuantityModalProps> = ({
                   tabMode === "wholesale" && styles.tabButtonActive,
                 ]}
                 onPress={() => {
-                  setTabMode("wholesale");
+                  setManualTabMode("wholesale");
                   if (currentQtyNum <= 1000) setQuantity("1500");
                 }}
               >

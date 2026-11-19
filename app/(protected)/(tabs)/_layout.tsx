@@ -48,7 +48,7 @@ export default function TabLayout() {
                   ? "cart-outline"
                   : "home-outline"
               }
-              color={color}
+              color={color as string}
             />
           ),
         }}
@@ -103,7 +103,7 @@ export default function TabLayout() {
               : "Configuración",
           popToTopOnBlur: true,
           tabBarIcon: ({ color }) => (
-            <Ionicons name="settings-outline" size={26} color={color} />
+            <Ionicons name="settings-outline" size={26} color={color as string} />
           ),
         }}
         listeners={({ navigation }) => ({

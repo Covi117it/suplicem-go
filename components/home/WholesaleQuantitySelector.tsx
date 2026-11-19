@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
 import {
   StyleSheet,
   Text,
@@ -21,27 +21,18 @@ export const WholesaleQuantitySelector: React.FC<WholesaleQuantitySelectorProps>
   tonsPerBag,
   unit = "fundas",
 }) => {
-  const [textVal, setTextVal] = useState(quantity > 0 ? String(quantity) : "");
-
-  useEffect(() => {
-    if (quantity > 0 && String(quantity) !== textVal && textVal !== "") {
-      setTextVal(String(quantity));
-    }
-  }, [quantity]);
-
-  const numVal = parseInt(textVal, 10) || 0;
+  const textVal = quantity > 0 ? String(quantity) : "";
+  const numVal = quantity;
   const isMultipleOf50 = numVal >= 50 && numVal % 50 === 0;
   const calculatedTons = (numVal * tonsPerBag).toFixed(2);
 
   const handleAdjust = (delta: number) => {
     const next = Math.max(50, numVal + delta);
-    setTextVal(String(next));
     onChangeQuantity(next);
   };
 
   const handleTextChange = (text: string) => {
     const clean = text.replace(/[^0-9]/g, "");
-    setTextVal(clean);
     const val = parseInt(clean, 10);
     onChangeQuantity(isNaN(val) ? 0 : val);
   };
