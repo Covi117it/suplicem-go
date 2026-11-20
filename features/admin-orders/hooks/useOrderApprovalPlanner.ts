@@ -9,6 +9,10 @@ import { Order } from "@/types/orders";
 import { User } from "@/types/users";
 import { ROLE } from "@/constants/UserConstants";
 import { TruckTripItem } from "../components/approval/TripTruckRow";
+import {
+  calculateTrucksOnAdd,
+  rebalanceTrucksOnRemove,
+} from "../utils/deliveryDistributionUtils";
 
 export interface DeliveryPlanState {
   id?: string;
@@ -56,22 +60,50 @@ export function useOrderApprovalPlanner(orderId: string) {
         const allUsers: User[] = Array.isArray(usersRes) ? usersRes : usersRes.users || [];
         setDrivers(allUsers.filter((u) => u.userType === ROLE.DRIVER));
 
+        const totalItemsQty = (orderData.items || []).reduce(
+          (sum, item) => sum + (Number(item.quantity) || 0),
+          0
+        );
+
         const rawDeliveries = (orderData.deliveries && orderData.deliveries.length > 0)
           ? orderData.deliveries
           : [
               {
                 id: "del-main",
+                productId: orderData.items?.[0]?.productId || "",
                 address: orderData.deliveryAddress,
-                quantity: orderData.items?.[0]?.quantity || 0,
+                quantity: totalItemsQty,
                 unit: orderData.items?.[0]?.unit || "fundas",
               },
             ];
 
+        const orderTotalTons = Number(orderData.totalTons || orderData.pendingBalance) || 0;
+        const rawEstimatedTons = rawDeliveries.map((del) => {
+          const qty = Number(del.quantity) || 0;
+          const matchedItem = orderData.items?.find((i) => i.productId === del.productId);
+          const weightKg = del.weightKg || matchedItem?.weightKg || 42.5;
+          return (qty * weightKg) / 1000;
+        });
+        const totalEstimated = rawEstimatedTons.reduce((sum, t) => sum + t, 0);
+
+        let accumulatedTons = 0;
         const initialPlan: DeliveryPlanState[] = rawDeliveries.map((del, idx) => {
           const qtyFundas = Number(del.quantity) || 0;
-          const tons = Number(((qtyFundas * 42.5) / 1000).toFixed(2));
-          const addressDesc = del.address?.description || "Dirección de orden";
+          let tons: number;
+          if (orderTotalTons > 0) {
+            if (idx === rawDeliveries.length - 1) {
+              tons = Number(Math.max(0, orderTotalTons - accumulatedTons).toFixed(2));
+            } else if (totalEstimated > 0) {
+              tons = Number(((rawEstimatedTons[idx] / totalEstimated) * orderTotalTons).toFixed(2));
+            } else {
+              tons = Number((orderTotalTons / rawDeliveries.length).toFixed(2));
+            }
+            accumulatedTons += tons;
+          } else {
+            tons = Number(rawEstimatedTons[idx].toFixed(2));
+          }
 
+          const addressDesc = del.address?.description || "Dirección de orden";
           const truckCount = Math.max(1, Math.ceil(tons / 21));
           const tonsPerTruck = Number((tons / truckCount).toFixed(2));
 
@@ -115,19 +147,27 @@ export function useOrderApprovalPlanner(orderId: string) {
 
   const handleAddTruck = (delIdx: number) => {
     setDeliveriesPlan((prev) =>
-      prev.map((del, i) => (i !== delIdx ? del : {
-        ...del,
-        trucks: [...del.trucks, { id: `truck-${delIdx}-${del.trucks.length}-${Date.now()}`, totalTons: 10, deliveryId: del.id }],
-      }))
+      prev.map((del, i) =>
+        i !== delIdx
+          ? del
+          : {
+              ...del,
+              trucks: calculateTrucksOnAdd(del.trucks, del.totalTons, del.id, delIdx),
+            }
+      )
     );
   };
 
   const handleRemoveTruck = (delIdx: number, truckId: string) => {
     setDeliveriesPlan((prev) =>
-      prev.map((del, i) => (i !== delIdx || del.trucks.length <= 1 ? del : {
-        ...del,
-        trucks: del.trucks.filter((t) => t.id !== truckId),
-      }))
+      prev.map((del, i) =>
+        i !== delIdx || del.trucks.length <= 1
+          ? del
+          : {
+              ...del,
+              trucks: rebalanceTrucksOnRemove(del.trucks, del.totalTons, truckId),
+            }
+      )
     );
   };
 
@@ -158,26 +198,43 @@ export function useOrderApprovalPlanner(orderId: string) {
   const handleConfirmApproval = async () => {
     if (!order) return;
 
-    for (const del of deliveriesPlan) {
-      const planned = del.trucks.reduce((sum, t) => sum + (Number(t.totalTons) || 0), 0);
-      if (Math.abs(planned - del.totalTons) > 0.1) {
+    const isPickup = order.deliveryType === "almacen";
+
+    if (!isPickup) {
+      for (const del of deliveriesPlan) {
+        const planned = del.trucks.reduce((sum, t) => sum + (Number(t.totalTons) || 0), 0);
+        if (Math.abs(planned - del.totalTons) > 0.1) {
+          showAlert({
+            message: `La Entrega #${del.index + 1} tiene ${planned.toFixed(2)} t planificadas pero requiere ${del.totalTons.toFixed(2)} t. Por favor equilibra los camiones.`,
+            type: "warning",
+          });
+          return;
+        }
+      }
+
+      const hasUnassignedTrucks = deliveriesPlan.some((del) =>
+        del.trucks.some((t) => !t.driverId)
+      );
+      if (hasUnassignedTrucks) {
         showAlert({
-          message: `La Entrega #${del.index + 1} tiene ${planned.toFixed(2)} t planificadas pero requiere ${del.totalTons.toFixed(2)} t. Por favor equilibra los camiones.`,
+          message: "Debes asignar un conductor a cada camión antes de confirmar la aprobación.",
           type: "warning",
         });
         return;
       }
     }
 
-    const allTrips = deliveriesPlan.flatMap((del) =>
-      del.trucks.map((truck, tIdx) => ({
-        totalTons: Number(truck.totalTons.toFixed(2)),
-        driverId: truck.driverId,
-        deliveryId: del.id,
-        destinationAddress: del.destinationAddress,
-        comments: `Viaje Camión #${tIdx + 1} para Entrega #${del.index + 1} (${del.addressDescription})`,
-      }))
-    );
+    const allTrips = isPickup
+      ? []
+      : deliveriesPlan.flatMap((del) =>
+          del.trucks.map((truck, tIdx) => ({
+            totalTons: Number(truck.totalTons.toFixed(2)),
+            driverId: truck.driverId,
+            deliveryId: del.id,
+            destinationAddress: del.destinationAddress,
+            comments: `Viaje Camión #${tIdx + 1} para Entrega #${del.index + 1} (${del.addressDescription})`,
+          }))
+        );
 
     try {
       show();
@@ -185,11 +242,18 @@ export function useOrderApprovalPlanner(orderId: string) {
       if (!appRes.success && appRes.message?.includes("ya aprobada") === false) {
         throw new Error(appRes.message || "Error al aprobar la orden");
       }
-      const splitRes = await splitOrderTrips(order.id!, allTrips);
-      if (!splitRes.success) {
-        throw new Error(splitRes.message || "Error al generar los viajes fraccionados");
+      if (!isPickup) {
+        const splitRes = await splitOrderTrips(order.id!, allTrips);
+        if (!splitRes.success) {
+          throw new Error(splitRes.message || "Error al generar los viajes fraccionados");
+        }
       }
-      showAlert({ message: "¡Orden aprobada y viajes generados correctamente!", type: "success" });
+      showAlert({
+        message: isPickup
+          ? "¡Orden de retiro en almacén aprobada correctamente!"
+          : "¡Orden aprobada y viajes generados correctamente!",
+        type: "success",
+      });
       router.back();
     } catch (err: any) {
       console.error("Error al aprobar orden y generar viajes:", err);
