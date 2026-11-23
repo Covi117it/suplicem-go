@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef, useState, useEffect, useCallback } from "react";
 import {
   Animated,
   Text,
@@ -66,7 +66,7 @@ const CustomAlert: React.FC<CustomAlertProps> = ({
 
   const { backgroundColor, secondaryColor, iconChar } = getTypeStyles(type);
 
-  const handleDismiss = () => {
+  const handleDismiss = useCallback(() => {
     if (timerRef.current) {
       clearTimeout(timerRef.current);
     }
@@ -87,7 +87,7 @@ const CustomAlert: React.FC<CustomAlertProps> = ({
       }
       onClose();
     });
-  };
+  }, [fadeAnim, scaleAnim, onPress, onClose]);
 
   useEffect(() => {
     if (isVisible) {
@@ -120,7 +120,7 @@ const CustomAlert: React.FC<CustomAlertProps> = ({
         clearTimeout(timerRef.current);
       }
     };
-  }, [isVisible, duration]);
+  }, [isVisible, duration, handleDismiss, fadeAnim, scaleAnim]);
 
   if (!isVisible) {
     return null;

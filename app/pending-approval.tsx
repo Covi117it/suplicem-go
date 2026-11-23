@@ -4,7 +4,6 @@ import { useLoading } from "@/context/loadingContext";
 import { getCurrentUser } from "@/services/authService";
 import { getAuthSession } from "@/utils/authStorage";
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
 import React, { useContext, useState } from "react";
 import {
   Image,
@@ -19,7 +18,6 @@ export default function PendingApprovalScreen() {
   const authContext = useContext(AuthContext);
   const { show, hide } = useLoading();
   const { showAlert } = useAlert();
-  const router = useRouter();
 
   const [isRefreshing, setIsRefreshing] = useState(false);
 
