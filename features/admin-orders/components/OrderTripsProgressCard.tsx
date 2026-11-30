@@ -5,6 +5,7 @@ import { Order } from "@/types/orders";
 import { Trip } from "@/types/trips";
 import { User } from "@/types/users";
 import { tonsToBags } from "@/constants/cartConstants";
+import { OrderTripItemRow } from "./OrderTripItemRow";
 
 interface OrderTripsProgressCardProps {
   order: Order;
@@ -96,91 +97,16 @@ export const OrderTripsProgressCard: React.FC<OrderTripsProgressCardProps> = ({
       {orderTrips.length > 0 && (
         <View style={styles.tripsList}>
           <Text style={styles.subTitle}>Viajes generados ({orderTrips.length}):</Text>
-          {orderTrips.map((t, idx) => {
-            const assignedDriver = (drivers || []).find((d) => d.uid === t.assignedDriverId);
-            const isAssignable =
-              t.status === "available" ||
-              t.status === "assigned" ||
-              t.status === "accepted" ||
-              t.status === "canceled";
-            const canResplit = t.status === "available" || t.status === "assigned";
-            const getStatusBadge = (status?: string) => {
-              switch (status) {
-                case "assigned":
-                  return { label: "Asignado", color: "#D97706", bg: "#FEF3C7" };
-                case "accepted":
-                  return { label: "Aceptado", color: "#166534", bg: "#DCFCE7" };
-                case "started":
-                case "in_progress":
-                  return { label: "En Camino", color: "#2563EB", bg: "#DBEAFE" };
-                case "completed":
-                  return { label: "Entregado", color: "#15803D", bg: "#F0FDF4" };
-                case "split":
-                  return { label: "Viaje Fraccionado", color: "#7C3AED", bg: "#F5F3FF" };
-                case "canceled":
-                  return { label: "Cancelado", color: "#DC2626", bg: "#FEE2E2" };
-                case "available":
-                default:
-                  return { label: "Disponible", color: "#475569", bg: "#F1F5F9" };
-              }
-            };
-            const badge = getStatusBadge(t.status);
-
-            return (
-              <View key={t.id || idx} style={styles.tripItem}>
-                <View style={styles.tripItemHeader}>
-                  <Text style={styles.tripNumber}>🚚 {t.tripNumber}</Text>
-                  <View style={[styles.statusBadge, { backgroundColor: badge.bg }]}>
-                    <Text style={[styles.statusBadgeText, { color: badge.color }]}>
-                      {badge.label}
-                    </Text>
-                  </View>
-                </View>
-                <Text style={styles.tripDetails}>
-                  Carga: <Text style={styles.bold}>{t.totalTons} t</Text>
-                  {assignedDriver
-                    ? ` • [${assignedDriver.driverCode || "COND"}] ${assignedDriver.names} ${assignedDriver.lastNames}`
-                    : t.assignedDriverId
-                    ? " • Conductor asignado"
-                    : " • Sin conductor"}
-                </Text>
-
-
-                {isEditing && isAssignable && (
-                  <View style={styles.tripActionsRow}>
-                    {onAssignDriverToTrip && (
-                      <TouchableOpacity
-                        style={styles.actionBtnSmall}
-                        onPress={() => onAssignDriverToTrip(t)}
-                        activeOpacity={0.7}
-                      >
-                        <Ionicons name="person-outline" size={13} color="#0F294A" />
-                        <Text style={styles.actionBtnText}>
-                          {t.status === "canceled"
-                            ? "Reasignar Conductor"
-                            : t.assignedDriverId
-                            ? "Cambiar Conductor"
-                            : "Asignar Conductor"}
-                        </Text>
-                      </TouchableOpacity>
-                    )}
-                    {canResplit && onCancelAndResplitTrip && (
-                      <TouchableOpacity
-                        style={[styles.actionBtnSmall, styles.actionBtnDanger]}
-                        onPress={() => onCancelAndResplitTrip(t)}
-                        activeOpacity={0.7}
-                      >
-                        <Ionicons name="cut-outline" size={13} color="#DC2626" />
-                        <Text style={[styles.actionBtnText, { color: "#DC2626" }]}>
-                          Dividir / Fraccionar
-                        </Text>
-                      </TouchableOpacity>
-                    )}
-                  </View>
-                )}
-              </View>
-            );
-          })}
+          {orderTrips.map((t, idx) => (
+            <OrderTripItemRow
+              key={t.id || idx}
+              trip={t}
+              drivers={drivers}
+              isEditing={isEditing}
+              onAssignDriverToTrip={onAssignDriverToTrip}
+              onCancelAndResplitTrip={onCancelAndResplitTrip}
+            />
+          ))}
         </View>
       )}
 
@@ -272,42 +198,6 @@ const styles = StyleSheet.create({
   tripsList: {
     marginBottom: 10,
   },
-  tripItem: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 6,
-    padding: 8,
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    marginBottom: 6,
-  },
-  tripItemHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  tripNumber: {
-    fontSize: 13,
-    fontWeight: "700",
-    color: "#0F294A",
-  },
-  statusBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 6,
-  },
-  statusBadgeText: {
-    fontSize: 11,
-    fontWeight: "700",
-  },
-
-  tripDetails: {
-    fontSize: 12,
-    color: "#475569",
-    marginTop: 2,
-  },
-  bold: {
-    fontWeight: "700",
-  },
   dispatchButton: {
     flexDirection: "row",
     alignItems: "center",
@@ -337,36 +227,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: "#15803D",
     fontWeight: "600",
-  },
-  tripActionsRow: {
-    flexDirection: "row",
-    gap: 8,
-    marginTop: 8,
-    paddingTop: 8,
-    borderTopWidth: 1,
-    borderTopColor: "#F1F5F9",
-  },
-  actionBtnSmall: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 4,
-    backgroundColor: "#F1F5F9",
-    borderWidth: 1,
-    borderColor: "#CBD5E1",
-    paddingVertical: 6,
-    paddingHorizontal: 8,
-    borderRadius: 6,
-  },
-  actionBtnDanger: {
-    backgroundColor: "#FEF2F2",
-    borderColor: "#FECACA",
-  },
-  actionBtnText: {
-    fontSize: 11,
-    fontWeight: "600",
-    color: "#0F294A",
   },
   planButton: {
     flexDirection: "row",

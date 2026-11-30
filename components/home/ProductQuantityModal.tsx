@@ -2,7 +2,6 @@ import React, { useState, useContext } from "react";
 import {
   Modal,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -15,6 +14,7 @@ import { AuthContext } from "@/context/authContext";
 import { CartContext } from "@/context/cartContext";
 import { Product } from "./ProductCatalogCard";
 import { WholesaleQuantitySelector } from "./WholesaleQuantitySelector";
+import { ProductStandardQuantityGrid } from "./ProductStandardQuantityGrid";
 
 import {
   TON_OPTIONS as QUANTITY_OPTIONS,
@@ -140,38 +140,11 @@ export const ProductQuantityModal: React.FC<ProductQuantityModalProps> = ({
               unit={product.unit || "fundas"}
             />
           ) : (
-            <>
-              <Text style={styles.optionsSectionTitle}>Cantidad / Toneladas:</Text>
-              <ScrollView
-                style={{ width: "100%", maxHeight: 210, marginBottom: 18 }}
-                showsVerticalScrollIndicator={true}
-              >
-                <View style={styles.optionsGrid}>
-                  {productOptions.map((opt) => {
-                    const isSelected = parseInt(quantity, 10) === opt.fundas;
-                    return (
-                      <TouchableOpacity
-                        key={opt.fundas}
-                        style={[
-                          styles.fixedOptionChip,
-                          isSelected && styles.fixedOptionChipSelected,
-                        ]}
-                        onPress={() => setQuantity(String(opt.fundas))}
-                      >
-                        <Text
-                          style={[
-                            styles.fixedOptionText,
-                            isSelected && styles.fixedOptionTextSelected,
-                          ]}
-                        >
-                          {opt.label}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-              </ScrollView>
-            </>
+            <ProductStandardQuantityGrid
+              options={productOptions}
+              selectedQuantity={quantity}
+              onSelectQuantity={(val) => setQuantity(val)}
+            />
           )}
 
           <Text style={styles.subtotalText}>
@@ -279,51 +252,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: "#64748B",
     marginBottom: 16,
-  },
-  optionsSectionTitle: {
-    fontSize: 15,
-    fontWeight: "bold",
-    color: Palette.primaryDark,
-    alignSelf: "flex-start",
-    marginBottom: 12,
-  },
-  optionsGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    width: "100%",
-    rowGap: 10,
-    marginBottom: 18,
-  },
-  fixedOptionChip: {
-    width: "48%",
-    borderWidth: 1.5,
-    borderColor: "#E2E8F0",
-    borderRadius: 20,
-    paddingVertical: 10,
-    paddingHorizontal: 8,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#F8FAFC",
-  },
-  fixedOptionChipSelected: {
-    backgroundColor: Palette.primaryDark,
-    borderColor: Palette.primaryDark,
-    shadowColor: Palette.primaryDark,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  fixedOptionText: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: "#475569",
-    textAlign: "center",
-  },
-  fixedOptionTextSelected: {
-    color: "#FFFFFF",
-    fontWeight: "bold",
   },
   subtotalText: {
     fontSize: 16,
