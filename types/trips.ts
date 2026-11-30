@@ -7,7 +7,8 @@ export type TripStatus =
   | "started"
   | "in_progress"
   | "completed"
-  | "canceled";
+  | "canceled"
+  | "split";
 
 export interface Trip {
   id: string;
@@ -21,7 +22,16 @@ export interface Trip {
   driver?: any;
   comments?: string;
   createdAt: string;
+  updatedAt?: string;
   acceptedAt?: string;
+  canceledAt?: string;
   cancellationReason?: string;
   deliveryPin?: string;
+  isFractional?: boolean;
+  parentTripId?: string;
+  parentTripNumber?: string;
+  splitAt?: string;
+  splitReason?: string;
+  splitIntoTripIds?: string[];
+  splitIntoTripNumbers?: string[];
 }

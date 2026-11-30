@@ -115,6 +115,8 @@ export const OrderTripsProgressCard: React.FC<OrderTripsProgressCardProps> = ({
                   return { label: "En Camino", color: "#2563EB", bg: "#DBEAFE" };
                 case "completed":
                   return { label: "Entregado", color: "#15803D", bg: "#F0FDF4" };
+                case "split":
+                  return { label: "Viaje Fraccionado", color: "#7C3AED", bg: "#F5F3FF" };
                 case "canceled":
                   return { label: "Cancelado", color: "#DC2626", bg: "#FEE2E2" };
                 case "available":

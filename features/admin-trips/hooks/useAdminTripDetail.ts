@@ -9,6 +9,7 @@ import {
   getTripDetail,
   updateTripStatus,
 } from "@/services/tripsService";
+import { getEffectiveTripStatus } from "@/utils/tripSplitUtils";
 import { getUsers } from "@/services/userService";
 
 export const useAdminTripDetail = () => {
@@ -94,8 +95,11 @@ export const useAdminTripDetail = () => {
     }
   }, [tripId, saveTrip]);
 
+  const effectiveStatus = getEffectiveTripStatus(trip);
   const isTerminalStatus =
-    trip?.status === "completed" || trip?.status === "canceled";
+    effectiveStatus === "completed" ||
+    effectiveStatus === "canceled" ||
+    effectiveStatus === "split";
 
   useFocusEffect(
     useCallback(() => {

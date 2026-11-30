@@ -5,6 +5,7 @@ import { useLoading } from "@/context/loadingContext";
 import { AcceptedTripContext } from "@/context/TripContext";
 import { getAllTrips, getTripDetail } from "@/services/tripsService";
 import { FilterOption } from "@/components/FilterChips";
+import { getEffectiveTripStatus, isTripFractional } from "@/utils/tripSplitUtils";
 
 export type AdminTrip = {
   id: string;
@@ -14,19 +15,27 @@ export type AdminTrip = {
   totalTons: number;
   status: string | null;
   createdAt: string;
+  updatedAt?: string;
+  canceledAt?: string;
+  cancellationReason?: string;
+  isFractional?: boolean;
+  parentTripId?: string;
+  parentTripNumber?: string;
+  splitAt?: string;
+  splitReason?: string;
+  splitIntoTripIds?: string[];
+  splitIntoTripNumbers?: string[];
 };
 
-export const isTripFractional = (tripNumber?: string): boolean => {
-  if (!tripNumber) return false;
-  return /-\d+$/.test(tripNumber.trim());
-};
+export { isTripFractional };
 
 export const TRIP_FILTER_OPTIONS: FilterOption<string>[] = [
   { id: "Todos", label: "Todos" },
   { id: "available", label: "Pendientes" },
   { id: "accepted", label: "Aceptados" },
   { id: "completed", label: "Finalizados" },
-  { id: "fractional", label: "🧩 Fraccionados" },
+  { id: "fractional", label: "🧩 Sub-viajes" },
+  { id: "split", label: "Viaje Fraccionado" },
   { id: "canceled", label: "Cancelados" },
 ];
 
@@ -67,10 +76,11 @@ export const useAdminTripsList = () => {
       accepted: 0,
       completed: 0,
       fractional: 0,
+      split: 0,
       canceled: 0,
     };
     trips.forEach((t) => {
-      let status = t.status || "default";
+      let status = getEffectiveTripStatus(t);
       if (status === "started" || status === "in_progress") {
         status = "accepted";
       }
@@ -80,7 +90,7 @@ export const useAdminTripsList = () => {
       if (counts[status] !== undefined) {
         counts[status] = (counts[status] || 0) + 1;
       }
-      if (isTripFractional(t.tripNumber)) {
+      if (isTripFractional(t)) {
         counts.fractional = (counts.fractional || 0) + 1;
       }
     });
@@ -91,21 +101,23 @@ export const useAdminTripsList = () => {
     const searchLower = search.trim().toLowerCase();
 
     return trips.filter((trip) => {
+      const effectiveStatus = getEffectiveTripStatus(trip);
       const matchesSearch =
         !searchLower ||
         trip.tripNumber?.toLowerCase().includes(searchLower) ||
         trip.comments?.toLowerCase().includes(searchLower) ||
+        trip.parentTripNumber?.toLowerCase().includes(searchLower) ||
         trip.orderIds.some((id) =>
           id.toLowerCase().includes(searchLower)
         );
 
       const matchesStatus =
         statusFilter === "Todos" ||
-        (statusFilter === "fractional" && isTripFractional(trip.tripNumber)) ||
-        trip.status === statusFilter ||
-        (statusFilter === "available" && trip.status === "assigned") ||
+        (statusFilter === "fractional" && isTripFractional(trip)) ||
+        effectiveStatus === statusFilter ||
+        (statusFilter === "available" && effectiveStatus === "assigned") ||
         (statusFilter === "accepted" &&
-          (trip.status === "started" || trip.status === "in_progress"));
+          (effectiveStatus === "started" || effectiveStatus === "in_progress"));
 
       return matchesSearch && matchesStatus;
     });

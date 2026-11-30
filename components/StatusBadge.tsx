@@ -83,6 +83,13 @@ export const getStatusConfig = (status?: string | null): StatusConfig => {
         bg: "rgba(239, 68, 68, 0.12)",
         border: "rgba(239, 68, 68, 0.35)",
       };
+    case "split":
+      return {
+        label: "Viaje Fraccionado",
+        color: "#7C3AED",
+        bg: "rgba(124, 58, 237, 0.12)",
+        border: "rgba(124, 58, 237, 0.35)",
+      };
     case "active":
       return {
         label: "Activo",

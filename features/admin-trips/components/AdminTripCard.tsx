@@ -1,6 +1,7 @@
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { AdminTrip, isTripFractional } from "../hooks/useAdminTripsList";
+import { AdminTrip } from "../hooks/useAdminTripsList";
+import { getTripSplitDetails } from "@/utils/tripSplitUtils";
 
 type StatusInfo = {
   text: string;
@@ -11,6 +12,7 @@ const statusTranslation: Record<string, StatusInfo> = {
   available: { text: "Pendiente", color: "#FFA500" },
   assigned: { text: "Asignado", color: "#D97706" },
   accepted: { text: "Aceptado", color: "#0047AB" },
+  split: { text: "Viaje Fraccionado", color: "#7C3AED" },
   canceled: { text: "Cancelado", color: "#F44336" },
   started: { text: "Iniciado", color: "#2196F3" },
   in_progress: { text: "En curso", color: "#2196F3" },
@@ -24,8 +26,8 @@ interface AdminTripCardProps {
 }
 
 export const AdminTripCard: React.FC<AdminTripCardProps> = ({ trip, onPress }) => {
-  const statusInfo = statusTranslation[trip.status ?? ""] || statusTranslation.default;
-  const isFractional = isTripFractional(trip.tripNumber);
+  const splitInfo = getTripSplitDetails(trip);
+  const statusInfo = statusTranslation[splitInfo.effectiveStatus] || statusTranslation.default;
 
   return (
     <TouchableOpacity
@@ -36,7 +38,7 @@ export const AdminTripCard: React.FC<AdminTripCardProps> = ({ trip, onPress }) =
       <View style={styles.tripHeader}>
         <View style={styles.tripNumberCol}>
           <Text style={styles.tripNumber}>{trip.tripNumber}</Text>
-          {isFractional && (
+          {splitInfo.isFractionalChild && (
             <View style={styles.fractionalTag}>
               <Text style={styles.fractionalTagText}>🧩 Despacho Fraccionado</Text>
             </View>
@@ -52,6 +54,22 @@ export const AdminTripCard: React.FC<AdminTripCardProps> = ({ trip, onPress }) =
       <Text style={styles.tripInfo}>
         Fecha: <Text style={styles.bold}>{new Date(trip.createdAt).toLocaleString()}</Text>
       </Text>
+      {splitInfo.isFractionalChild && splitInfo.parentTripNumber && (
+        <View style={styles.splitOriginBox}>
+          <Text style={styles.splitOriginText}>
+            Fraccionado de: <Text style={styles.bold}>{splitInfo.parentTripNumber}</Text>
+            {splitInfo.splitAt ? ` • ${new Date(splitInfo.splitAt).toLocaleString()}` : ""}
+          </Text>
+        </View>
+      )}
+      {splitInfo.isSplitParent && (
+        <View style={styles.splitOriginBox}>
+          <Text style={styles.splitOriginText}>
+            Viaje dividido en sub-viajes
+            {splitInfo.splitAt ? ` • ${new Date(splitInfo.splitAt).toLocaleString()}` : ""}
+          </Text>
+        </View>
+      )}
       {trip.comments ? (
         <Text style={styles.tripComment}>{trip.comments}</Text>
       ) : null}
@@ -123,5 +141,18 @@ const styles = StyleSheet.create({
     color: "#666",
     fontStyle: "italic",
     marginTop: 6,
+  },
+  splitOriginBox: {
+    marginTop: 6,
+    backgroundColor: "#F5F3FF",
+    borderColor: "#DDD6FE",
+    borderWidth: 1,
+    borderRadius: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  splitOriginText: {
+    fontSize: 12,
+    color: "#5B21B6",
   },
 });

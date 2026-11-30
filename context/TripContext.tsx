@@ -60,7 +60,16 @@ export type AcceptedTrip = {
   userPhone: string;
   driver?: any;
   cancellationReason?: string;
+  canceledAt?: string;
+  updatedAt?: string;
   deliveryPin?: string;
+  isFractional?: boolean;
+  parentTripId?: string;
+  parentTripNumber?: string;
+  splitAt?: string;
+  splitReason?: string;
+  splitIntoTripIds?: string[];
+  splitIntoTripNumbers?: string[];
 };
 
 // Estado del contexto
