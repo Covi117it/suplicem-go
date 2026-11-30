@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useEffect } from "react";
 import {
+  BackHandler,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -10,12 +11,12 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
-import AddressPicker from "@/components/AddressPicker";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import CustomPickerModal from "@/components/CustomPickerModal";
 import { ActionSuccessModal } from "@/components/common/ActionSuccessModal";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { AdminUserVehicleFields } from "../components/AdminUserVehicleFields";
+import { AdminUserAddressesFields } from "../components/AdminUserAddressesFields";
 import { useAdminCreateUser } from "../hooks/useAdminCreateUser";
 
 const ROLE_OPTIONS = [
@@ -25,8 +26,16 @@ const ROLE_OPTIONS = [
   { label: "Administrador", value: "admin" },
 ];
 
+const BUTTON_TEXT: Record<string, string> = {
+  driver: "Crear Conductor en Servidor",
+  admin: "Crear Administrador en Servidor",
+  seller: "Crear Vendedor en Servidor",
+  client: "Crear Cliente en Servidor",
+};
+
 export const AdminCreateUserScreen: React.FC = () => {
   const router = useRouter();
+  const { from } = useLocalSearchParams<{ from?: string }>();
   const {
     names,
     setNames,
@@ -44,7 +53,11 @@ export const AdminCreateUserScreen: React.FC = () => {
     setPassword,
     showPassword,
     setShowPassword,
-    setClientAddress,
+    addresses,
+    addAddress,
+    removeAddress,
+    updateAddressPlace,
+    updateAddressInfo,
     vehicle,
     updateVehicle,
     handleCreateUser,
@@ -54,6 +67,27 @@ export const AdminCreateUserScreen: React.FC = () => {
     successMessage,
     resetForm,
   } = useAdminCreateUser();
+
+  // Si se ingresó desde Ajustes, interceptar botón físico/gesto atrás para regresar a Ajustes
+  useEffect(() => {
+    if (from !== "settings") return;
+
+    const onBackPress = () => {
+      router.replace("/(protected)/(tabs)/(settings)" as any);
+      return true;
+    };
+
+    const subscription = BackHandler.addEventListener("hardwareBackPress", onBackPress);
+    return () => subscription.remove();
+  }, [from, router]);
+
+  const handleBack = () => {
+    if (from === "settings") {
+      return router.replace("/(protected)/(tabs)/(settings)" as any);
+    }
+    if (router.canGoBack()) return router.back();
+    router.replace(isSeller ? "/(protected)/(tabs)/(orders)" : "/(protected)/(tabs)/(settings)");
+  };
 
   return (
     <KeyboardAvoidingView
@@ -70,15 +104,7 @@ export const AdminCreateUserScreen: React.FC = () => {
       <ScreenHeader
         title={isSeller ? "Registrar Cliente" : "Crear Usuario"}
         showBack={true}
-        onBack={() => {
-          if (router.canGoBack()) {
-            router.back();
-          } else if (isSeller) {
-            router.replace("/(protected)/(tabs)/(orders)");
-          } else {
-            router.replace("/(protected)/(tabs)/(settings)");
-          }
-        }}
+        onBack={handleBack}
         style={{ marginBottom: 16 }}
       />
 
@@ -174,10 +200,13 @@ export const AdminCreateUserScreen: React.FC = () => {
       </View>
 
       {userType === "client" && (
-        <View style={styles.sectionContainer}>
-          <Text style={styles.label}>Dirección Inicial de Entrega (Opcional)</Text>
-          <AddressPicker onPlaceSelected={(place) => setClientAddress(place)} />
-        </View>
+        <AdminUserAddressesFields
+          addresses={addresses}
+          onAddAddress={addAddress}
+          onRemoveAddress={removeAddress}
+          onUpdatePlace={updateAddressPlace}
+          onUpdateInfo={updateAddressInfo}
+        />
       )}
 
       {userType === "driver" && (
@@ -185,15 +214,7 @@ export const AdminCreateUserScreen: React.FC = () => {
       )}
 
       <TouchableOpacity style={styles.button} onPress={handleCreateUser}>
-        <Text style={styles.buttonText}>
-          {userType === "driver"
-            ? "Crear Conductor en Servidor"
-            : userType === "admin"
-            ? "Crear Administrador en Servidor"
-            : userType === "seller"
-            ? "Crear Vendedor en Servidor"
-            : "Crear Cliente en Servidor"}
-        </Text>
+        <Text style={styles.buttonText}>{BUTTON_TEXT[userType] || "Crear Usuario"}</Text>
       </TouchableOpacity>
       </ScrollView>
 
@@ -205,7 +226,12 @@ export const AdminCreateUserScreen: React.FC = () => {
         onClose={() => {
           setShowSuccessModal(false);
           resetForm();
-          router.back();
+          // Al registrar el cliente con éxito, siempre redirige a Mis Clientes para ver la cartera
+          if (isSeller) {
+            router.replace("/(protected)/(tabs)/(orders)" as any);
+          } else {
+            router.back();
+          }
         }}
       />
     </KeyboardAvoidingView>
@@ -244,10 +270,6 @@ const styles = StyleSheet.create({
     fontSize: 12.5,
     color: "#92400E",
     fontWeight: "500",
-  },
-  sectionContainer: {
-    marginTop: 6,
-    marginBottom: 12,
   },
   label: {
     fontSize: 14,

@@ -5,6 +5,8 @@ import { InfoRow } from "@/components/InfoRow";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ORDER_PREFIX } from "@/constants/UserConstants";
 import { Palette } from "@/constants/theme";
+import { useAuth } from "@/context/authContext";
+import { isAssistedOrder, isAssistedOrderCreator } from "@/utils/orderAssistedUtils";
 
 interface ClientOrderListItemProps {
   order: any;
@@ -17,6 +19,9 @@ export const ClientOrderListItem: React.FC<ClientOrderListItemProps> = ({
   onPress,
   onQuickReorder,
 }) => {
+  const { user } = useAuth();
+  const shouldShowAssistedBadge = isAssistedOrder(order) && !isAssistedOrderCreator(user, order);
+
   return (
     <View style={styles.cardWrapper}>
       <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.8}>
@@ -24,6 +29,15 @@ export const ClientOrderListItem: React.FC<ClientOrderListItemProps> = ({
           {ORDER_PREFIX.ORD}
           {String(order.orderNumber ?? "N/A")}
         </Text>
+
+        {shouldShowAssistedBadge && (
+          <View style={styles.assistedBadge}>
+            <Ionicons name="sparkles" size={12} color="#4338CA" />
+            <Text style={styles.assistedBadgeText} numberOfLines={1}>
+              Venta Asistida • {order.createdByName || (order.createdByRole === "seller" ? "Vendedor" : "Admin")}
+            </Text>
+          </View>
+        )}
 
         <InfoRow
           icon="cube-outline"
@@ -90,7 +104,25 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "700",
     color: Palette.textDark,
+    marginBottom: 8,
+  },
+  assistedBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    backgroundColor: "#EEF2FF",
+    borderWidth: 1,
+    borderColor: "#C7D2FE",
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+    gap: 4,
     marginBottom: 10,
+  },
+  assistedBadgeText: {
+    fontSize: 11,
+    fontWeight: "600",
+    color: "#3730A3",
   },
   rejectionCard: {
     backgroundColor: "#FEE2E2",

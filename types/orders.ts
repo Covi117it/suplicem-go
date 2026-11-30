@@ -53,6 +53,7 @@ export interface Order {
   createdAt: string;
   paymentMethod?: "transfer" | "credit";
   bankAccountId?: string;
+  bankReferenceNumber?: string;
   creditNote?: string;
   declineReason?: string;
   rejectionReason?: string;
@@ -71,6 +72,13 @@ export interface Order {
   totalTons?: number;
   pendingBalance?: number;
   deliveredTons?: number;
+  isAssisted?: boolean;
+  sellerId?: string;
+  createdBySellerId?: string;
+  createdByAdminId?: string;
+  createdByName?: string;
+  createdByRole?: "seller" | "admin";
+  createdByPhone?: string;
 }
 
 export interface OrderFilters {
