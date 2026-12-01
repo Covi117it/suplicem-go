@@ -1,7 +1,7 @@
 import React from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { Palette } from "@/constants/Colors";
-import { TonOption } from "@/utils/productOptions";
+import { Palette } from "@/constants/theme";
+import { TonOption } from "@/constants/cartConstants";
 
 interface Props {
   options: TonOption[];
