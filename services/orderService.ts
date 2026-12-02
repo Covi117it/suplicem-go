@@ -174,7 +174,7 @@ export const getOrdersWithStatus = async (
 export const approveOrder = async (
   id: string,
   driverId?: string,
-  tripsPlan?: Array<{ totalTons: number; driverId?: string; comments?: string }>
+  tripsPlan?: { totalTons: number; driverId?: string; comments?: string; deliveryId?: string; destinationAddress?: any; }[]
 ) => {
   const payload: any = { status: "approved" };
   if (driverId) payload.driverId = driverId;
