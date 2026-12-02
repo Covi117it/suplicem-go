@@ -3,7 +3,6 @@ import { useRouter } from "expo-router";
 import { useAlert } from "@/context/alertContext";
 import { useLoading } from "@/context/loadingContext";
 import { getOrderDetail, approveOrder, getOrderDispatchPlan } from "@/services/orderService";
-import { splitOrderTrips } from "@/services/tripsService";
 import { getUsers } from "@/services/userService";
 import { Order } from "@/types/orders";
 import { User } from "@/types/users";
@@ -104,7 +103,7 @@ export function useOrderApprovalPlanner(orderId: string) {
       }
     }
     loadData();
-  }, [orderId]);
+  }, [orderId, showAlert]);
 
   const handleUpdateTruckTons = (delIdx: number, truckId: string, tons: number) => {
     setDeliveriesPlan((prev) =>
@@ -208,15 +207,13 @@ export function useOrderApprovalPlanner(orderId: string) {
 
     try {
       show();
-      const appRes = await approveOrder(order.id!);
+      const appRes = await approveOrder(
+        order.id!,
+        undefined,
+        isPickup ? undefined : allTrips
+      );
       if (!appRes.success && appRes.message?.includes("ya aprobada") === false) {
         throw new Error(appRes.message || "Error al aprobar la orden");
-      }
-      if (!isPickup) {
-        const splitRes = await splitOrderTrips(order.id!, allTrips);
-        if (!splitRes.success) {
-          throw new Error(splitRes.message || "Error al generar los viajes fraccionados");
-        }
       }
       showAlert({
         message: isPickup
