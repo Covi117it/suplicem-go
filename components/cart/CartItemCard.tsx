@@ -15,15 +15,23 @@ export type CartItemData = {
 
 type CartItemCardProps = {
   item: CartItemData;
+  quotedSubtotal?: number;
+  quotedDiscount?: number;
   onUpdateFundas: (fundas: number) => void;
   onRemove: () => void;
 };
 
 export const CartItemCard: React.FC<CartItemCardProps> = ({
   item,
+  quotedSubtotal,
+  quotedDiscount = 0,
   onUpdateFundas,
   onRemove,
 }) => {
+  const displaySubtotal =
+    quotedSubtotal !== undefined
+      ? quotedSubtotal
+      : (item.fundas || 1) * item.basePrice * item.quantity;
   return (
     <View style={styles.card}>
       <View style={styles.itemCardHeader}>
@@ -96,9 +104,14 @@ export const CartItemCard: React.FC<CartItemCardProps> = ({
       <Text style={styles.subtotalItemText}>
         Subtotal del producto:{" "}
         <Text style={{ fontWeight: "bold", color: Palette.primary }}>
-          {formatRD((item.fundas || 1) * item.basePrice * item.quantity)}
+          {formatRD(displaySubtotal)}
         </Text>
       </Text>
+      {quotedDiscount > 0 && (
+        <Text style={{ fontSize: 12, fontWeight: "700", color: "#059669", marginTop: 2 }}>
+          Tarifa por lote aplicada (Ahorro {formatRD(quotedDiscount)})
+        </Text>
+      )}
     </View>
   );
 };

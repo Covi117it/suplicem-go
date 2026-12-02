@@ -15,11 +15,6 @@ export const AdminProductCard: React.FC<AdminProductCardProps> = ({
   onEdit,
   onDelete,
 }) => {
-  const isCement =
-    product.unit === "fundas" || product.name.toLowerCase().includes("cemento");
-  const lotSize = product.lotSize || 500;
-  const lotPrice = product.lotPrice || product.price * lotSize;
-
   return (
     <View style={styles.productCard}>
       {product.imageUrl ? (
@@ -43,12 +38,6 @@ export const AdminProductCard: React.FC<AdminProductCardProps> = ({
           </Text>{" "}
           / {product.unit || "funda"}
         </Text>
-        {isCement && (
-          <Text style={styles.lotPriceText}>
-            Precio Lote ({lotSize} fundas):{" "}
-            <Text style={styles.lotPriceHighlight}>{formatRD(lotPrice)}</Text>
-          </Text>
-        )}
       </View>
 
       <View style={styles.cardActionsRow}>
@@ -118,16 +107,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "bold",
     color: "#E31E24",
-  },
-  lotPriceText: {
-    fontSize: 14,
-    color: "#475569",
-    marginTop: 4,
-  },
-  lotPriceHighlight: {
-    fontSize: 15,
-    fontWeight: "bold",
-    color: "#0F294A",
   },
   cardActionsRow: {
     flexDirection: "row",

@@ -58,8 +58,13 @@ export const ProductQuantityModal: React.FC<ProductQuantityModalProps> = ({
     Boolean(assistedClient);
 
   const lotSize = product.lotSize || 500;
+  const mergedLotPrices: Record<string, number> = {
+    ...(product.lotPrices || {}),
+    ...((product as any).manualLotPrices || {}),
+  };
   const lotPrice =
-    product.lotPrices?.[String(currentQtyNum)] ||
+    mergedLotPrices[String(currentQtyNum)] ||
+    mergedLotPrices[String(lotSize)] ||
     product.lotPrice ||
     product.price * lotSize;
   const subtotal = calculateProductSubtotal(
@@ -67,7 +72,7 @@ export const ProductQuantityModal: React.FC<ProductQuantityModalProps> = ({
     product.price,
     lotSize,
     lotPrice,
-    product.lotPrices
+    mergedLotPrices
   );
   const productOptions = getTonOptions(product.name, product.weightKg, product.unit);
   const tonsPerBag = getTonsPerBag(product.name, product.weightKg);
