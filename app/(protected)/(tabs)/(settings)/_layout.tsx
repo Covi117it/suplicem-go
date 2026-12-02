@@ -20,6 +20,10 @@ export default function SettingsLayout() {
         name="(driver)"
         options={{ title: "Chofer", headerShown: false }}
       />
+      <Stack.Screen
+        name="seller-products"
+        options={{ title: "Gestión de Productos", headerShown: true }}
+      />
     </Stack>
   );
 }
