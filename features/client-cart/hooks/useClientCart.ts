@@ -11,6 +11,7 @@ import { getBankAccounts } from "@/services/configService";
 import { updateClientProfile } from "@/services/userService";
 import { Address } from "@/types/users";
 import { pickAndCompressImage } from "@/utils/imageUtils";
+import { useOrderQuote } from "./useOrderQuote";
 
 export const useClientCart = () => {
   const {
@@ -68,12 +69,31 @@ export const useClientCart = () => {
     }, {});
   }, [cart]);
 
-  const total = useMemo(() => {
+  const quoteItems = useMemo(
+    () =>
+      Object.values(groupedCart).map((item) => ({
+        productId: item.id,
+        quantity: (item.fundas || 1) * item.quantity,
+      })),
+    [groupedCart]
+  );
+
+  const { quote, quoting } = useOrderQuote(quoteItems);
+
+  const fallbackTotal = useMemo(() => {
     return Object.values(groupedCart).reduce((sum, item) => {
       const fundas = item.fundas || 1;
       return sum + fundas * item.basePrice * item.quantity;
     }, 0);
   }, [groupedCart]);
+
+  const total = quote ? quote.totalAmount : fallbackTotal;
+  const totalDiscount = quote ? quote.totalDiscount : 0;
+  const quotedItemsMap = useMemo(
+    () =>
+      Object.fromEntries((quote?.items || []).map((q) => [q.productId, q])),
+    [quote]
+  );
 
   const fetchAccounts = useCallback(async () => {
     try {
@@ -351,6 +371,9 @@ export const useClientCart = () => {
     setCreditNote,
     groupedCart,
     total,
+    totalDiscount,
+    quotedItemsMap,
+    quoting,
     handleSelectAddress,
     handleCustomPlaceSelected,
     handleCustomAdditionalInfoChange,

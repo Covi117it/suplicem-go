@@ -174,7 +174,7 @@ export const getOrdersWithStatus = async (
 export const approveOrder = async (
   id: string,
   driverId?: string,
-  tripsPlan?: Array<{ totalTons: number; driverId?: string; comments?: string }>
+  tripsPlan?: { totalTons: number; driverId?: string; comments?: string; deliveryId?: string; destinationAddress?: any; }[]
 ) => {
   const payload: any = { status: "approved" };
   if (driverId) payload.driverId = driverId;
@@ -390,5 +390,40 @@ export const getOrderDispatchPlan = async (orderId: string) => {
   return {
     success: false,
     message: result.message || "Error al obtener el plan de despacho",
+  };
+};
+
+export interface QuotedOrderItem {
+  productId: string;
+  name: string;
+  unit: string;
+  quantity: number;
+  unitPrice: number;
+  baseSubtotal: number;
+  subtotal: number;
+  discount: number;
+  tons: number;
+}
+
+export interface OrderQuoteResponse {
+  items: QuotedOrderItem[];
+  baseTotal: number;
+  totalAmount: number;
+  totalDiscount: number;
+  totalTons: number;
+}
+
+export const quoteOrder = async (
+  items: { productId: string; quantity: number }[]
+): Promise<{ success: boolean; quote?: OrderQuoteResponse; message?: string }> => {
+  const result = await safeRequest(() =>
+    protectedApi.post("/orders/quote", { items })
+  );
+  if (result.success && result.data) {
+    return result.data;
+  }
+  return {
+    success: false,
+    message: result.message || "Error al cotizar los precios por lote",
   };
 };

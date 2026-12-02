@@ -59,19 +59,36 @@ export const useAdminOrderTrips = ({
     }
   }, []);
 
-  const orderTrips = useMemo(
+    const orderTrips = useMemo(
     () =>
-      allTrips.filter(
-        (t) =>
+      allTrips.filter((t) => {
+        const st = String(t.status || "").toLowerCase();
+        return (
           t.orderIds?.includes(currentOrder?.id || "") &&
-          String(t.status || "").toLowerCase() !== "canceled"
-      ),
+          st !== "canceled" &&
+          st !== "split"
+        );
+      }),
     [allTrips, currentOrder?.id]
   );
 
-  const availableToDispatch = Number(
-    currentOrder?.pendingBalance ??
-    Math.max(0, (Number(currentOrder?.totalTons) || 0) - (Number(currentOrder?.deliveredTons) || 0))
+  const scheduledActiveTons = useMemo(
+    () =>
+      orderTrips
+        .filter((t) => ["available", "assigned", "accepted", "started", "in_progress"].includes(String(t.status || "").toLowerCase()))
+        .reduce((sum, t) => sum + (Number(t.totalTons) || 0), 0),
+    [orderTrips]
+  );
+
+  const availableToDispatch = Math.max(
+    0,
+    Number(
+      (
+        (Number(currentOrder?.totalTons) || 0) -
+        (Number(currentOrder?.deliveredTons) || 0) -
+        scheduledActiveTons
+      ).toFixed(2)
+    )
   );
 
   const refreshAllTripsData = useCallback(async () => {
@@ -79,7 +96,7 @@ export const useAdminOrderTrips = ({
   }, [fetchFreshOrder, fetchTripDetails, fetchDriversAndTrips]);
 
   const planAndSplitTrips = async (
-    tripsPlan: Array<{ totalTons: number; driverId?: string; comments?: string }>,
+    tripsPlan: { totalTons: number; driverId?: string; comments?: string }[],
     silent?: boolean
   ): Promise<boolean> => {
     const targetId = currentOrder?.id;
@@ -114,7 +131,7 @@ export const useAdminOrderTrips = ({
 
   const splitSpecificTrip = async (
     tripId: string,
-    subTrips: Array<{ totalTons: number; driverId?: string; comments?: string }>,
+    subTrips: { totalTons: number; driverId?: string; comments?: string }[],
     silent?: boolean
   ): Promise<boolean> => {
     if (!tripId || !subTrips?.length) return false;
