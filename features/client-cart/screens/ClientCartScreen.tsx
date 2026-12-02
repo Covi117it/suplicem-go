@@ -53,6 +53,9 @@ export const ClientCartScreen: React.FC = () => {
     setCreditNote,
     groupedCart,
     total,
+    totalDiscount,
+    quotedItemsMap,
+    quoting,
     handleSelectAddress,
     handleCustomPlaceSelected,
     handleCustomAdditionalInfoChange,
@@ -105,16 +108,21 @@ export const ClientCartScreen: React.FC = () => {
             </View>
           ) : (
             <View style={styles.list}>
-              {Object.values(groupedCart).map((item) => (
-                <CartItemCard
-                  key={item.id}
-                  item={item}
-                  onUpdateFundas={(fundas) =>
-                    updateProductInCart(item.id, { fundas })
-                  }
-                  onRemove={() => removeFromCart(item.id)}
-                />
-              ))}
+              {Object.values(groupedCart).map((item) => {
+                const quotedItem = quotedItemsMap[item.id];
+                return (
+                  <CartItemCard
+                    key={item.id}
+                    item={item}
+                    quotedSubtotal={quotedItem?.subtotal}
+                    quotedDiscount={quotedItem?.discount}
+                    onUpdateFundas={(fundas) =>
+                      updateProductInCart(item.id, { fundas })
+                    }
+                    onRemove={() => removeFromCart(item.id)}
+                  />
+                );
+              })}
             </View>
           )}
 
@@ -154,10 +162,22 @@ export const ClientCartScreen: React.FC = () => {
                 onChangeBankReferenceNumber={setBankReferenceNumber}
               />
 
+              {totalDiscount > 0 && (
+                <Text style={styles.discountText}>
+                  Descuento por lotes: -{formatRD(totalDiscount)}
+                </Text>
+              )}
+
               <Text style={styles.totalText}>
                 Total Estimado:{" "}
                 <Text style={styles.totalValue}>{formatRD(total)}</Text>
               </Text>
+
+              {quoting && (
+                <Text style={styles.quotingText}>
+                  Calculando tarifa oficial por lote...
+                </Text>
+              )}
 
               <View style={styles.commentsContainer}>
                 <Text style={styles.commentsLabel}>
@@ -295,6 +315,20 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontWeight: "800",
     color: "#0F294A",
+  },
+  discountText: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: "#059669",
+    textAlign: "right",
+    marginBottom: 2,
+  },
+  quotingText: {
+    fontSize: 11,
+    color: "#64748B",
+    textAlign: "right",
+    marginTop: -8,
+    marginBottom: 10,
   },
   commentsContainer: {
     backgroundColor: "#FFFFFF",
