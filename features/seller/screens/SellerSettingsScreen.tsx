@@ -76,6 +76,16 @@ export const SellerSettingsScreen: React.FC = () => {
           onPress={handleNavigateCreateClient}
         />
         <SettingsMenuRow
+          icon="cube-outline"
+          iconColor="#B45309"
+          iconBgColor="#FEF3C7"
+          title="Gestión de Productos"
+          subtitle="Catálogo oficial y tarifario de precios por lote"
+          onPress={() =>
+            router.push("/(protected)/(tabs)/(settings)/seller-products" as any)
+          }
+        />
+        <SettingsMenuRow
           icon="headset-outline"
           iconColor="#166534"
           iconBgColor="#DCFCE7"
