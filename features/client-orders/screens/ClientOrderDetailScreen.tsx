@@ -29,7 +29,7 @@ interface ClientOrderDetailScreenProps {
 
 export const ClientOrderDetailScreen: React.FC<ClientOrderDetailScreenProps> = ({ orderId }) => {
   const { user } = useContext(AuthContext);
-  const { orders, updateOrder } = useOrders();
+  const { orders } = useOrders();
   const [fetchedOrder, setFetchedOrder] = useState<any>(null);
   const [loading, setLoading] = useState(false);
 
@@ -165,15 +165,7 @@ export const ClientOrderDetailScreen: React.FC<ClientOrderDetailScreenProps> = (
       )}
 
       {/* 1.5. Comprobante de Pago */}
-      <ClientOrderReceiptCard
-        order={selectedOrder}
-        canUploadReceipt={user?.userType !== "seller"}
-        onReceiptUpdated={(newReceiptUrl) => {
-          if (selectedOrder.id) {
-            updateOrder(selectedOrder.id, { receiptImage: newReceiptUrl });
-          }
-        }}
-      />
+      <ClientOrderReceiptCard order={selectedOrder} />
 
       {/* 2. Banner de Repetir Pedido */}
       {user?.userType !== "seller" && (

@@ -5,90 +5,19 @@ import {
   StyleSheet,
   TouchableOpacity,
   Image,
-  ActivityIndicator,
-  Alert,
-  ActionSheetIOS,
-  Platform,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { pickAndCompressImage } from "@/utils/imageUtils";
-import { updateOrderReceipt } from "@/services/orderService";
 import { ReceiptViewerModal } from "../../admin-orders/components/ReceiptViewerModal";
-import { ActionSuccessModal } from "@/components/common/ActionSuccessModal";
 
 interface ClientOrderReceiptCardProps {
   order: any;
-  onReceiptUpdated?: (newReceiptUrl: string) => void;
-  canUploadReceipt?: boolean;
 }
 
 export const ClientOrderReceiptCard: React.FC<ClientOrderReceiptCardProps> = ({
   order,
-  onReceiptUpdated,
-  canUploadReceipt = true,
 }) => {
-  const [loading, setLoading] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
-  const [showSuccessModal, setShowSuccessModal] = useState(false);
-  const [savedUrl, setSavedUrl] = useState("");
-
   const receiptUrl = order?.receiptImage;
-
-  const handleSelectImageSource = () => {
-    Alert.alert(
-      "Comprobante de Transferencia",
-      "Selecciona de dónde deseas obtener la imagen del comprobante:",
-      [
-        {
-          text: "📷 Tomar Foto",
-          onPress: () => processImagePick(true),
-        },
-        {
-          text: "🖼️ Galería de Fotos",
-          onPress: () => processImagePick(false),
-        },
-        {
-          text: "Cancelar",
-          style: "cancel",
-        },
-      ]
-    );
-  };
-
-  const processImagePick = async (useCamera: boolean) => {
-    try {
-      const pickResult = await pickAndCompressImage({
-        useCamera,
-        maxWidth: 1200,
-        quality: 0.7,
-      });
-
-      if (pickResult.cancelled) return;
-
-      if (!pickResult.success || !pickResult.uri) {
-        Alert.alert(
-          "Error",
-          pickResult.errorMessage || "No se pudo seleccionar la imagen."
-        );
-        return;
-      }
-
-      setLoading(true);
-      const res = await updateOrderReceipt(order.id, pickResult.uri);
-      setLoading(false);
-
-      if (res?.success) {
-        const updatedUrl = res.receiptImage || pickResult.uri;
-        setSavedUrl(updatedUrl);
-        setShowSuccessModal(true);
-      } else {
-        Alert.alert("Error", res?.message || "No se pudo actualizar el comprobante.");
-      }
-    } catch (err: any) {
-      setLoading(false);
-      Alert.alert("Error", err?.message || "Ocurrió un error inesperado al subir la imagen.");
-    }
-  };
 
   return (
     <View style={styles.cardContainer}>
@@ -103,7 +32,7 @@ export const ClientOrderReceiptCard: React.FC<ClientOrderReceiptCardProps> = ({
               ? "Pago a Crédito"
               : receiptUrl
               ? "Comprobante de transferencia adjuntado"
-              : "Pendiente de comprobante de transferencia"}
+              : "Sin comprobante de transferencia adjunto"}
           </Text>
         </View>
       </View>
@@ -148,46 +77,11 @@ export const ClientOrderReceiptCard: React.FC<ClientOrderReceiptCardProps> = ({
         </View>
       )}
 
-      {/* Botón de acción (Solo para clientes/administradores autorizados) */}
-      {canUploadReceipt && (
-        <View style={styles.actionRow}>
-          <TouchableOpacity
-            style={[styles.button, receiptUrl ? styles.buttonOutline : styles.buttonPrimary]}
-            onPress={handleSelectImageSource}
-            disabled={loading}
-            activeOpacity={0.85}
-          >
-            {loading ? (
-              <ActivityIndicator
-                size="small"
-                color={receiptUrl ? "#0F294A" : "#FFFFFF"}
-              />
-            ) : (
-              <>
-                <Ionicons
-                  name={receiptUrl ? "sync-outline" : "cloud-upload-outline"}
-                  size={18}
-                  color={receiptUrl ? "#0F294A" : "#FFFFFF"}
-                />
-                <Text
-                  style={[
-                    styles.buttonText,
-                    receiptUrl ? styles.buttonTextOutline : styles.buttonTextPrimary,
-                  ]}
-                >
-                  {receiptUrl ? "Cambiar comprobante" : "Adjuntar comprobante"}
-                </Text>
-              </>
-            )}
-          </TouchableOpacity>
-        </View>
-      )}
-
-      {!canUploadReceipt && !receiptUrl && order?.paymentMethod !== "credit" && (
+      {!receiptUrl && order?.paymentMethod !== "credit" && (
         <View style={styles.readOnlyNotice}>
           <Ionicons name="information-circle-outline" size={16} color="#64748B" />
           <Text style={styles.readOnlyNoticeText}>
-            El cliente aún no ha subido el comprobante de transferencia.
+            Este pedido no cuenta con un comprobante de transferencia adjunto.
           </Text>
         </View>
       )}
@@ -197,19 +91,6 @@ export const ClientOrderReceiptCard: React.FC<ClientOrderReceiptCardProps> = ({
         visible={modalVisible}
         imageUrl={receiptUrl}
         onClose={() => setModalVisible(false)}
-      />
-
-      {/* Confirmation Success Modal */}
-      <ActionSuccessModal
-        visible={showSuccessModal}
-        title="¡Comprobante Actualizado!"
-        message="El comprobante de pago ha sido subido y actualizado correctamente."
-        onClose={() => {
-          setShowSuccessModal(false);
-          if (onReceiptUpdated && savedUrl) {
-            onReceiptUpdated(savedUrl);
-          }
-        }}
       />
     </View>
   );
@@ -254,7 +135,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   previewContainer: {
-    marginBottom: 12,
+    marginBottom: 4,
   },
   imageWrapper: {
     height: 140,
@@ -285,36 +166,6 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontSize: 11,
     fontWeight: "600",
-  },
-  actionRow: {
-    marginTop: 2,
-  },
-  button: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-    borderRadius: 8,
-  },
-  buttonPrimary: {
-    backgroundColor: "#0F294A",
-  },
-  buttonOutline: {
-    backgroundColor: "#F8FAFC",
-    borderWidth: 1,
-    borderColor: "#0F294A",
-  },
-  buttonText: {
-    fontSize: 14,
-    fontWeight: "600",
-  },
-  buttonTextPrimary: {
-    color: "#FFFFFF",
-  },
-  buttonTextOutline: {
-    color: "#0F294A",
   },
   readOnlyNotice: {
     flexDirection: "row",
