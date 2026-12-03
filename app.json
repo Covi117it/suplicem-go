@@ -86,7 +86,8 @@
       "expo-font",
       "expo-web-browser",
       "expo-asset",
-      "expo-status-bar"
+      "expo-status-bar",
+      "expo-image"
     ],
     "experiments": {
       "typedRoutes": true
