@@ -10,7 +10,6 @@ import { useAdminTripDetail } from "./hooks/useAdminTripDetail";
 import { AdminTripDriverCard } from "./components/AdminTripDriverCard";
 import { AdminTripOrdersList } from "./components/AdminTripOrdersList";
 import { AdminTripTrackingSteps } from "./components/AdminTripTrackingSteps";
-import { AdminTripSplitInfoCard } from "./components/AdminTripSplitInfoCard";
 import { getTripSplitDetails } from "@/utils/tripSplitUtils";
 
 export const AdminTripDetailScreen: React.FC = () => {
@@ -54,8 +53,6 @@ export const AdminTripDetailScreen: React.FC = () => {
           <Text style={styles.statusLabel}>Estado del viaje:</Text>
           <StatusBadge status={splitInfo.effectiveStatus} />
         </View>
-
-        <AdminTripSplitInfoCard splitInfo={splitInfo} />
 
         <CheckRender allowed={Boolean(trip.driver)}>
           <AdminTripDriverCard
