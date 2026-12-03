@@ -11,7 +11,8 @@ import ConfirmationModal from "@/components/ConfirmationModal";
 import {
   SettingsProfileCard,
   SettingsMenuCard,
-  SettingsMenuRow,
+  SettingsActionRow,
+  SettingsEditActions,
   SettingsLogoutButton,
   SettingsInfoRow,
   SupportContactModal,
@@ -19,7 +20,6 @@ import {
 import { AdminUserVehicleFields } from "@/features/admin-users/components/AdminUserVehicleFields";
 import { useDriverProfile } from "./hooks/useDriverProfile";
 import { DriverVehicleCard } from "./components/DriverVehicleCard";
-import { DriverActionButtons } from "./components/DriverActionButtons";
 
 export const DriverSettingsScreen: React.FC = () => {
   const { logOut } = useContext(AuthContext);
@@ -122,22 +122,20 @@ export const DriverSettingsScreen: React.FC = () => {
       )}
 
       {/* Botones de Edición */}
-      <DriverActionButtons
+      <SettingsEditActions
         isEditing={isEditing}
+        editLabel="Editar Datos y Vehículo"
         onEdit={() => setIsEditing(true)}
         onCancel={handleCancel}
         onSave={handleEdit}
+        variant="outlined"
       />
 
       {/* Soporte y Asistencia */}
       {!isEditing && (
         <SettingsMenuCard>
-          <SettingsMenuRow
-            icon="headset-outline"
-            iconColor="#166534"
-            iconBgColor="#DCFCE7"
-            title="Soporte y Asistencia"
-            subtitle="Canales de contacto y horarios"
+          <SettingsActionRow
+            action="support"
             onPress={() => setIsSupportModalVisible(true)}
           />
         </SettingsMenuCard>

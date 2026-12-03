@@ -1,5 +1,9 @@
 export { SettingsProfileCard } from "./SettingsProfileCard";
 export { SettingsMenuCard, SettingsMenuRow } from "./SettingsMenuCard";
+export { SettingsActionRow } from "./SettingsActionRow";
+export type { SettingsActionType, SettingsActionRowProps } from "./SettingsActionRow";
+export { SettingsEditActions } from "./SettingsEditActions";
+export type { SettingsEditActionsProps } from "./SettingsEditActions";
 export { SettingsLogoutButton } from "./SettingsLogoutButton";
 export { SettingsInfoRow } from "./SettingsInfoRow";
 export { EditAccountModal } from "./EditAccountModal";

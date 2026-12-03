@@ -1,11 +1,5 @@
 import React from "react";
-import {
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import ConfirmationModal from "@/components/ConfirmationModal";
 import { ProfileAddressesCard } from "@/components/profile/ProfileAddressesCard";
@@ -14,12 +8,12 @@ import { TermsAndConditionsModal } from "@/components/profile/TermsAndConditions
 import {
   SettingsProfileCard,
   SettingsMenuCard,
-  SettingsMenuRow,
+  SettingsActionRow,
+  SettingsEditActions,
   SettingsLogoutButton,
   SettingsInfoRow,
   SupportContactModal,
 } from "@/components/settings";
-import { Palette } from "@/constants/theme";
 import { useClientSettings } from "../hooks/useClientSettings";
 
 export const ClientSettingsScreen: React.FC = () => {
@@ -104,46 +98,21 @@ export const ClientSettingsScreen: React.FC = () => {
 
       {!isEditing && (
         <SettingsMenuCard>
-          <SettingsMenuRow
-            icon="headset-outline"
-            iconColor="#166534"
-            iconBgColor="#DCFCE7"
-            title="Soporte y Asistencia"
-            subtitle="Canales de contacto y horarios"
+          <SettingsActionRow
+            action="support"
             onPress={() => setIsSupportModalVisible(true)}
           />
         </SettingsMenuCard>
       )}
 
-      <View style={styles.actionButtonsContainer}>
-        {isEditing ? (
-          <View style={styles.buttonsRow}>
-            <TouchableOpacity
-              style={[styles.actionBtn, styles.cancelBtn]}
-              onPress={handleCancel}
-              activeOpacity={0.8}
-            >
-              <Text style={styles.cancelBtnText}>Cancelar</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.actionBtn, styles.saveBtn]}
-              onPress={handleEdit}
-              activeOpacity={0.8}
-            >
-              <Text style={styles.saveBtnText}>Guardar</Text>
-            </TouchableOpacity>
-          </View>
-        ) : (
-          <TouchableOpacity
-            style={styles.editToggleBtn}
-            onPress={() => setIsEditing(true)}
-            activeOpacity={0.8}
-          >
-            <Ionicons name="create-outline" size={18} color={Palette.primary} />
-            <Text style={styles.editToggleText}>Editar Perfil y Direcciones</Text>
-          </TouchableOpacity>
-        )}
-      </View>
+      <SettingsEditActions
+        isEditing={isEditing}
+        editLabel="Editar Perfil y Direcciones"
+        onEdit={() => setIsEditing(true)}
+        onCancel={handleCancel}
+        onSave={handleEdit}
+        variant="tinted"
+      />
 
       {!isEditing && <SettingsLogoutButton onPress={handleLogout} />}
 
@@ -215,53 +184,5 @@ const styles = StyleSheet.create({
     height: 1,
     backgroundColor: "#F1F5F9",
     marginVertical: 10,
-  },
-  actionButtonsContainer: {
-    marginVertical: 16,
-  },
-  buttonsRow: {
-    flexDirection: "row",
-    gap: 10,
-    width: "100%",
-  },
-  actionBtn: {
-    flex: 1,
-    paddingVertical: 12,
-    borderRadius: 10,
-    alignItems: "center",
-  },
-  cancelBtn: {
-    backgroundColor: "#F1F5F9",
-    borderWidth: 1,
-    borderColor: "#CBD5E1",
-  },
-  cancelBtnText: {
-    color: "#475569",
-    fontWeight: "700",
-    fontSize: 14,
-  },
-  saveBtn: {
-    backgroundColor: Palette.primary,
-  },
-  saveBtnText: {
-    color: "#FFFFFF",
-    fontWeight: "700",
-    fontSize: 14,
-  },
-  editToggleBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    backgroundColor: "#FEE2E2",
-    borderWidth: 1,
-    borderColor: "#FCA5A5",
-    borderRadius: 10,
-    paddingVertical: 12,
-  },
-  editToggleText: {
-    color: Palette.primary,
-    fontWeight: "700",
-    fontSize: 14,
   },
 });

@@ -5,7 +5,7 @@ import { AuthContext } from "@/context/authContext";
 import {
   SettingsProfileCard,
   SettingsMenuCard,
-  SettingsMenuRow,
+  SettingsActionRow,
   SettingsLogoutButton,
   EditAccountModal,
   SupportContactModal,
@@ -59,36 +59,32 @@ export const SellerSettingsScreen: React.FC = () => {
 
       {/* Gestión Comercial */}
       <SettingsMenuCard title="Gestión Comercial">
-        <SettingsMenuRow
-          icon="person-circle-outline"
-          iconColor="#0F294A"
-          iconBgColor="#E2E8F0"
-          title="Editar Mi Cuenta"
-          subtitle="Actualiza tu nombre, apellido y teléfono"
+        <SettingsActionRow
+          action="edit-account"
           onPress={() => setIsEditModalVisible(true)}
         />
-        <SettingsMenuRow
-          icon="person-add-outline"
+        <SettingsActionRow
+          action="create-user"
           iconColor="#0284C7"
           iconBgColor="#E0F2FE"
           title="Dar de Alta Nuevo Cliente"
           subtitle="Registra prospectos vinculados a tu cartera"
           onPress={handleNavigateCreateClient}
         />
-        <SettingsMenuRow
-          icon="cube-outline"
-          iconColor="#B45309"
-          iconBgColor="#FEF3C7"
-          title="Gestión de Productos"
+        <SettingsActionRow
+          action="products"
           subtitle="Catálogo oficial y tarifario de precios por lote"
           onPress={() =>
             router.push("/(protected)/(tabs)/(settings)/seller-products" as any)
           }
         />
-        <SettingsMenuRow
-          icon="headset-outline"
-          iconColor="#166534"
-          iconBgColor="#DCFCE7"
+        <SettingsActionRow
+          action="trips"
+          subtitle="Viajes asociados a clientes de tu cartera"
+          onPress={() => router.push("/trips-screen" as any)}
+        />
+        <SettingsActionRow
+          action="support"
           title="Contacto con Administración"
           subtitle="Soporte operativo y logística"
           onPress={() => setIsSupportModalVisible(true)}

@@ -7,6 +7,7 @@ import {
   SettingsProfileCard,
   SettingsMenuCard,
   SettingsMenuRow,
+  SettingsActionRow,
   SettingsLogoutButton,
   EditAccountModal,
 } from "@/components/settings";
@@ -51,12 +52,8 @@ const AdminSettingsMainScreen: React.FC = () => {
 
       {/* Menú de Gestión y Operaciones */}
       <SettingsMenuCard title="Gestión y Operaciones">
-        <SettingsMenuRow
-          icon="person-circle-outline"
-          iconColor="#0F294A"
-          iconBgColor="#E2E8F0"
-          title="Editar Mi Cuenta"
-          subtitle="Actualiza tu nombre, apellido y teléfono"
+        <SettingsActionRow
+          action="edit-account"
           onPress={() => setIsEditModalVisible(true)}
         />
         <SettingsMenuRow
@@ -75,28 +72,16 @@ const AdminSettingsMainScreen: React.FC = () => {
           subtitle="Clientes, vendedores y transportistas"
           onPress={() => router.push("/user-management")}
         />
-        <SettingsMenuRow
-          icon="person-add-outline"
-          iconColor="#4338CA"
-          iconBgColor="#E0E7FF"
-          title="Crear Usuario"
-          subtitle="Alta directa de cuentas en el servidor"
+        <SettingsActionRow
+          action="create-user"
           onPress={() => router.push("/create-user")}
         />
-        <SettingsMenuRow
-          icon="cube-outline"
-          iconColor="#B45309"
-          iconBgColor="#FEF3C7"
-          title="Gestión de Productos"
-          subtitle="Catálogo, stock y precios oficiales"
+        <SettingsActionRow
+          action="products"
           onPress={() => router.push("/products-screen")}
         />
-        <SettingsMenuRow
-          icon="bus-outline"
-          iconColor="#0F766E"
-          iconBgColor="#CCFBF1"
-          title="Gestión de Viajes"
-          subtitle="Logística, choferes y despachos"
+        <SettingsActionRow
+          action="trips"
           onPress={() => router.push("/trips-screen")}
         />
         <SettingsMenuRow
@@ -107,12 +92,9 @@ const AdminSettingsMainScreen: React.FC = () => {
           subtitle="Cuentas receptoras para transferencias"
           onPress={() => router.push("/(protected)/(tabs)/(settings)/(admin)/bank-accounts-screen" as any)}
         />
-        <SettingsMenuRow
-          icon="headset-outline"
-          iconColor="#166534"
-          iconBgColor="#DCFCE7"
+        <SettingsActionRow
+          action="support"
           title="Información de Soporte"
-          subtitle="Canales de contacto y horarios"
           onPress={() => router.push("/(protected)/(tabs)/(settings)/(admin)/support-config-screen" as any)}
         />
       </SettingsMenuCard>
